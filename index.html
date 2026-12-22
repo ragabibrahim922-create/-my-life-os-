@@ -1,156 +1,266 @@
 
-<!DOCTYPE html>
+    <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="manifest.json" />
   <title>My Life OS</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --ok: #22c55e;
-      --danger: #ef4444;
+      --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8;
+      --accent: #38bdf8; --ok: #22c55e; --warn: #f59e0b; --danger: #ef4444; --line: #334155;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
-    .app { max-width: 720px; margin: 0 auto; }
-    h1 { margin: 0 0 4px; font-size: 1.5rem; }
-    .sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 16px; }
-    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
-    .stat { background: var(--card); padding: 12px; border-radius: 12px; }
-    .stat span { display: block; color: var(--muted); font-size: 0.8rem; }
-    .stat strong { font-size: 1.2rem; color: var(--accent); }
-    .card { background: var(--card); padding: 14px; border-radius: 12px; margin-bottom: 14px; }
-    .row { display: flex; gap: 8px; margin-bottom: 10px; }
-    input, select, button {
-      border-radius: 8px; border: 1px solid #334155; padding: 10px;
-      background: #0f172a; color: var(--text); font-size: 0.95rem;
-    }
-    input { flex: 1; min-width: 0; }
-    button { background: var(--accent); color: #0f172a; font-weight: 700; border: none; cursor: pointer; }
-    button.ghost { background: transparent; color: var(--muted); border: 1px solid #334155; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; }
+    .app { max-width: 820px; margin: 0 auto; }
+    h1 { margin: 0 0 4px; font-size: 1.45rem; }
+    .sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 12px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tab { background: var(--card); color: var(--text); border: 1px solid var(--line); padding: 9px 14px; border-radius: 10px; cursor: pointer; font-weight: 600; }
+    .tab.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+    .stat { background: var(--card); padding: 12px; border-radius: 12px; border: 1px solid var(--line); }
+    .stat span { display: block; color: var(--muted); font-size: 0.78rem; }
+    .stat strong { font-size: 1.15rem; color: var(--accent); }
+    .card { background: var(--card); padding: 14px; border-radius: 12px; margin-bottom: 12px; border: 1px solid var(--line); }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    input, select, button { border-radius: 8px; border: 1px solid var(--line); padding: 9px 10px; background: #0f172a; color: var(--text); font-size: 0.92rem; }
+    input, select { flex: 1; min-width: 120px; }
+    button.primary { background: var(--accent); color: #0f172a; font-weight: 700; border: none; cursor: pointer; }
+    button.ghost { background: transparent; color: var(--muted); cursor: pointer; }
+    button.del { background: transparent; color: var(--danger); border: none; cursor: pointer; padding: 4px 8px; }
     ul { list-style: none; padding: 0; margin: 0; }
-    li {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 10px; border-bottom: 1px solid #334155;
-    }
+    li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 4px; border-bottom: 1px solid var(--line); }
     li:last-child { border-bottom: none; }
-    .done { text-decoration: line-through; color: var(--muted); }
-    .del { background: transparent; color: var(--danger); padding: 4px 8px; }
-    .small { font-size: 0.8rem; color: var(--muted); }
+    .bar-wrap { background: #0f172a; border-radius: 999px; height: 9px; overflow: hidden; margin-top: 6px; }
+    .bar { height: 100%; background: var(--accent); width: 0%; }
+    .notice { background: #172554; border: 1px solid #1d4ed8; color: #dbeafe; padding: 10px 12px; border-radius: 10px; font-size: 0.84rem; margin-bottom: 12px; }
+    .tip { padding: 10px; border-radius: 10px; background: #0f172a; border-right: 4px solid var(--warn); margin-bottom: 8px; font-size: 0.9rem; }
+    .tip.ok { border-right-color: var(--ok); }
+    .badge { font-size: 0.78rem; padding: 2px 8px; border-radius: 999px; background: #0f172a; color: var(--accent); }
+    @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
   <div class="app">
     <h1>My Life OS</h1>
-    <div class="sub">متابعة المهام اليومية والورديات والمصاريف (محفوظ محليًا على جهازك)</div>
+    <div class="sub">تحليل المصاريف • كورسات ومراحل الجامعة • مستشار مالي وتعليمي (تخزين محلي)</div>
 
-    <div class="grid">
-      <div class="stat"><span>مهام مكتملة</span><strong id="doneCount">0</strong></div>
-      <div class="stat"><span>إجمالي الورديات</span><strong id="shiftsCount">0</strong></div>
-      <div class="stat"><span>صافي اليوم</span><strong id="netMoney">0</strong></div>
+    <div class="tabs">
+      <button class="tab active" data-tab="finance">المصاريف والتحليل</button>
+      <button class="tab" data-tab="courses">الكورسات والجامعة</button>
+      <button class="tab" data-tab="advisor">المستشار</button>
     </div>
 
-    <div class="card">
-      <h3>المهام اليومية</h3>
-      <div class="row">
-        <input id="taskInput" placeholder="أضف مهمة..." />
-        <button onclick="addTask()">إضافة</button>
+    <section id="finance" class="panel active">
+      <div class="grid">
+        <div class="stat"><span>إجمالي الدخل / الورديات</span><strong id="incTotal">0</strong></div>
+        <div class="stat"><span>إجمالي المصاريف</span><strong id="expTotal">0</strong></div>
+        <div class="stat"><span>المتبقي</span><strong id="balance">0</strong></div>
       </div>
-      <ul id="taskList"></ul>
-    </div>
 
-    <div class="card">
-      <h3>الورديات والمصاريف</h3>
-      <div class="row">
-        <select id="entryType">
-          <option value="shift">وردية (+)</option>
-          <option value="expense">مصروف (-)</option>
-        </select>
-        <input id="entryNote" placeholder="البيان (مثال: نجارة / مواصلات)" />
-        <input id="entryAmount" type="number" placeholder="المبلغ" style="max-width:110px" />
-        <button onclick="addEntry()">حفظ</button>
+      <div class="card">
+        <h3>إضافة حركة مالية</h3>
+        <div class="row">
+          <select id="txType">
+            <option value="expense">مصروف (-)</option>
+            <option value="income">دخل / وردية (+)</option>
+          </select>
+          <select id="txCat">
+            <option value="أساسيات">أساسيات / سكن / أكل</option>
+            <option value="مواصلات">مواصلات</option>
+            <option value="دراسة">دراسة وكورسات</option>
+            <option value="ترفيه">ترفيه</option>
+            <option value="ادخار">ادخار</option>
+          </select>
+          <input id="txNote" placeholder="ملاحظة (مثال: كتاب / أتوبيس)" />
+          <input id="txAmount" type="number" placeholder="المبلغ" style="max-width:120px" />
+          <button class="primary" onclick="addTx()">إضافة</button>
+        </div>
+        <ul id="txList"></ul>
       </div>
-      <ul id="entryList"></ul>
-    </div>
 
-    <div class="row">
-      <button class="ghost" onclick="resetAll()">مسح الكل</button>
-    </div>
+      <div class="card">
+        <h3>تحليل المصاريف حسب الفئة</h3>
+        <div id="catBreakdown"></div>
+      </div>
+    </section>
+
+    <section id="courses" class="panel">
+      <div class="grid">
+        <div class="stat"><span>عدد المواد / الكورسات</span><strong id="crsCount">0</strong></div>
+        <div class="stat"><span>متوسط الإنجاز</span><strong id="crsAvg">0%</strong></div>
+        <div class="stat"><span>الساعات المعتمدة</span><strong id="crsHours">0</strong></div>
+      </div>
+
+      <div class="card">
+        <h3>إضافة مادة أو كورس</h3>
+        <div class="row">
+          <input id="crsStage" placeholder="المرحلة (مثال: الفرقة الأولى)" />
+          <input id="crsName" placeholder="اسم المادة أو الكورس" />
+          <input id="crsHoursInput" type="number" placeholder="ساعات" style="max-width:95px" />
+          <input id="crsProg" type="number" min="0" max="100" placeholder="الإنجاز %" style="max-width:105px" />
+          <button class="primary" onclick="addCourse()">حفظ</button>
+        </div>
+        <ul id="crsList"></ul>
+      </div>
+    </section>
+
+    <section id="advisor" class="panel">
+      <div class="notice">
+        <strong>تنبيه:</strong> التوصيات هنا مبنية على قواعد حسابية محلية داخل جهازك لتنظيم الميزانية والدراسة، وليست استشارة مالية أو استثمارية أو أكاديمية معتمدة.
+      </div>
+      <div class="card">
+        <h3>توصيات المستشار المالي والتعليمي</h3>
+        <div id="adviceList"></div>
+      </div>
+      <div class="row">
+        <button class="ghost" onclick="exportData()">تصدير نسخة JSON</button>
+        <button class="ghost" onclick="resetAll()">مسح كل البيانات</button>
+      </div>
+    </section>
   </div>
 
   <script>
-    const KEY = "my_life_os_v1";
-    const state = JSON.parse(localStorage.getItem(KEY) || '{"tasks":[],"entries":[]}');
+    const KEY = "my_life_os_pro_v1";
+    const db = JSON.parse(localStorage.getItem(KEY) || '{"tx":[],"courses":[]}');
+
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+        if (btn.dataset.tab === "advisor") renderAdvice();
+      });
+    });
 
     function save() {
-      localStorage.setItem(KEY, JSON.stringify(state));
-      render();
+      localStorage.setItem(KEY, JSON.stringify(db));
+      renderAll();
     }
-    function addTask() {
-      const el = document.getElementById("taskInput");
-      const text = el.value.trim();
-      if (!text) return;
-      state.tasks.unshift({ id: Date.now(), text, done: false });
-      el.value = "";
+
+    function addTx() {
+      const type = document.getElementById("txType").value;
+      const cat = document.getElementById("txCat").value;
+      const note = document.getElementById("txNote").value.trim() || cat;
+      const amount = Number(document.getElementById("txAmount").value);
+      if (!amount || amount <= 0) return;
+      db.tx.unshift({ id: Date.now(), type, cat, note, amount });
+      document.getElementById("txNote").value = "";
+      document.getElementById("txAmount").value = "";
       save();
     }
-    function toggleTask(id) {
-      const t = state.tasks.find(x => x.id === id);
-      if (t) t.done = !t.done;
+
+    function delTx(id) { db.tx = db.tx.filter(x => x.id !== id); save(); }
+
+    function addCourse() {
+      const stage = document.getElementById("crsStage").value.trim() || "عام";
+      const name = document.getElementById("crsName").value.trim();
+      const hours = Math.max(0, Number(document.getElementById("crsHoursInput").value) || 0);
+      const prog = Math.min(100, Math.max(0, Number(document.getElementById("crsProg").value) || 0));
+      if (!name) return;
+      db.courses.unshift({ id: Date.now(), stage, name, hours, prog });
+      document.getElementById("crsName").value = "";
+      document.getElementById("crsProg").value = "";
       save();
     }
-    function delTask(id) {
-      state.tasks = state.tasks.filter(x => x.id !== id);
-      save();
+
+    function updateProg(id, val) {
+      const c = db.courses.find(x => x.id === id);
+      if (c) { c.prog = Math.min(100, Math.max(0, Number(val) || 0)); save(); }
     }
-    function addEntry() {
-      const type = document.getElementById("entryType").value;
-      const note = document.getElementById("entryNote").value.trim() || (type === "shift" ? "وردية" : "مصروف");
-      const amount = Number(document.getElementById("entryAmount").value);
-      if (!amount) return;
-      state.entries.unshift({ id: Date.now(), type, note, amount });
-      document.getElementById("entryNote").value = "";
-      document.getElementById("entryAmount").value = "";
-      save();
+
+    function delCourse(id) { db.courses = db.courses.filter(x => x.id !== id); save(); }
+
+    function renderAll() {
+      const inc = db.tx.filter(t => t.type === "income").reduce((s, t) => s + t.amount, 0);
+      const exp = db.tx.filter(t => t.type === "expense").reduce((s, t) => s + t.amount, 0);
+      document.getElementById("incTotal").textContent = inc;
+      document.getElementById("expTotal").textContent = exp;
+      document.getElementById("balance").textContent = inc - exp;
+
+      document.getElementById("txList").innerHTML = db.tx.map(t => `
+        <li>
+          <span><span class="badge">${t.cat}</span> ${t.type === "income" ? "+" : "-"}${t.amount} — ${t.note}</span>
+          <button class="del" onclick="delTx(${t.id})">✕</button>
+        </li>
+      `).join("") || '<li class="sub">لا توجد حركات مالية بعد</li>';
+
+      const cats = {};
+      db.tx.filter(t => t.type === "expense").forEach(t => cats[t.cat] = (cats[t.cat] || 0) + t.amount);
+      document.getElementById("catBreakdown").innerHTML = Object.keys(cats).length
+        ? Object.entries(cats).map(([k, v]) => {
+            const pct = exp ? Math.round((v / exp) * 100) : 0;
+            return `<div style="margin-bottom:10px">
+              <div style="display:flex;justify-content:space-between"><span>${k}</span><span>${v} (${pct}%)</span></div>
+              <div class="bar-wrap"><div class="bar" style="width:${pct}%"></div></div>
+            </div>`;
+          }).join("")
+        : '<div class="sub">أضف مصاريف لرؤية التحليل</div>';
+
+      document.getElementById("crsCount").textContent = db.courses.length;
+      const avg = db.courses.length ? Math.round(db.courses.reduce((s, c) => s + c.prog, 0) / db.courses.length) : 0;
+      document.getElementById("crsAvg").textContent = avg + "%";
+      document.getElementById("crsHours").textContent = db.courses.reduce((s, c) => s + c.hours, 0);
+
+      document.getElementById("crsList").innerHTML = db.courses.map(c => `
+        <li>
+          <div style="flex:1">
+            <div><span class="badge">${c.stage}</span> <strong>${c.name}</strong> (${c.hours} س)</div>
+            <div class="bar-wrap"><div class="bar" style="width:${c.prog}%"></div></div>
+          </div>
+          <input type="number" min="0" max="100" value="${c.prog}" style="max-width:75px" onchange="updateProg(${c.id}, this.value)" />
+          <button class="del" onclick="delCourse(${c.id})">✕</button>
+        </li>
+      `).join("") || '<li class="sub">لا توجد مواد أو كورسات بعد</li>';
+
+      renderAdvice();
     }
-    function delEntry(id) {
-      state.entries = state.entries.filter(x => x.id !== id);
-      save();
+
+    function renderAdvice() {
+      const inc = db.tx.filter(t => t.type === "income").reduce((s, t) => s + t.amount, 0);
+      const exp = db.tx.filter(t => t.type === "expense").reduce((s, t) => s + t.amount, 0);
+      const tips = [];
+
+      if (inc > 0 && exp > inc * 0.8) tips.push("المصاريف تجاوزت 80% من الدخل المسجل؛ راجع فئة الترفيه أو قسّم ميزانية الأسبوع.");
+      if (inc > 0 && exp <= inc * 0.5) tips.push({ text: "أداؤك المالي منضبط حاليًا؛ فكّر في تخصيص جزء للمدخرات أو الطوارئ.", ok: true });
+
+      const behind = db.courses.filter(c => c.prog < 40);
+      if (behind.length) tips.push(`يوجد ${behind.length} مادة/كورس إنجازها أقل من 40%؛ خصص لهم جلسات مراجعة قصيرة متكررة.`);
+
+      const doneAll = db.courses.length && db.courses.every(c => c.prog >= 80);
+      if (doneAll) tips.push({ text: "تقدمك الدراسي ممتاز في أغلب المواد؛ ركّز على حل نماذج امتحانات أو تطبيق عملي.", ok: true });
+
+      if (!tips.length) tips.push("أضف حركات مالية ومواد دراسية ليبدأ المستشار في قراءة نمطك.");
+
+      document.getElementById("adviceList").innerHTML = tips.map(t =>
+        typeof t === "string" ? `<div class="tip">${t}</div>` : `<div class="tip ok">${t.text}</div>`
+      ).join("");
     }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "my-life-os-backup.json";
+      a.click();
+    }
+
     function resetAll() {
       if (!confirm("مسح كل البيانات المحفوظة؟")) return;
-      state.tasks = [];
-      state.entries = [];
-      save();
+      db.tx = []; db.courses = []; save();
     }
-    function render() {
-      const taskList = document.getElementById("taskList");
-      taskList.innerHTML = state.tasks.map(t => `
-        <li>
-          <span class="${t.done ? "done" : ""}" onclick="toggleTask(${t.id})">${t.text}</span>
-          <button class="del" onclick="delTask(${t.id})">✕</button>
-        </li>
-      `).join("") || '<li class="small">لا توجد مهام بعد</li>';
 
-      const entryList = document.getElementById("entryList");
-      entryList.innerHTML = state.entries.map(e => `
-        <li>
-          <span>${e.type === "shift" ? "+" : "-"} ${e.amount} — ${e.note}</span>
-          <button class="del" onclick="delEntry(${e.id})">✕</button>
-        </li>
-      `).join("") || '<li class="small">لا توجد قيود بعد</li>';
-
-      document.getElementById("doneCount").textContent = state.tasks.filter(t => t.done).length;
-      document.getElementById("shiftsCount").textContent = state.entries.filter(e => e.type === "shift").length;
-      const net = state.entries.reduce((sum, e) => sum + (e.type === "shift" ? e.amount : -e.amount), 0);
-      document.getElementById("netMoney").textContent = net;
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
     }
-    render();
+
+    renderAll();
   </script>
 </body>
 </html>
