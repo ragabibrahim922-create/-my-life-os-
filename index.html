@@ -1,1 +1,156 @@
-index.html
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Life OS</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    .app { max-width: 720px; margin: 0 auto; }
+    h1 { margin: 0 0 4px; font-size: 1.5rem; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+    .stat { background: var(--card); padding: 12px; border-radius: 12px; }
+    .stat span { display: block; color: var(--muted); font-size: 0.8rem; }
+    .stat strong { font-size: 1.2rem; color: var(--accent); }
+    .card { background: var(--card); padding: 14px; border-radius: 12px; margin-bottom: 14px; }
+    .row { display: flex; gap: 8px; margin-bottom: 10px; }
+    input, select, button {
+      border-radius: 8px; border: 1px solid #334155; padding: 10px;
+      background: #0f172a; color: var(--text); font-size: 0.95rem;
+    }
+    input { flex: 1; min-width: 0; }
+    button { background: var(--accent); color: #0f172a; font-weight: 700; border: none; cursor: pointer; }
+    button.ghost { background: transparent; color: var(--muted); border: 1px solid #334155; }
+    ul { list-style: none; padding: 0; margin: 0; }
+    li {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px; border-bottom: 1px solid #334155;
+    }
+    li:last-child { border-bottom: none; }
+    .done { text-decoration: line-through; color: var(--muted); }
+    .del { background: transparent; color: var(--danger); padding: 4px 8px; }
+    .small { font-size: 0.8rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>My Life OS</h1>
+    <div class="sub">متابعة المهام اليومية والورديات والمصاريف (محفوظ محليًا على جهازك)</div>
+
+    <div class="grid">
+      <div class="stat"><span>مهام مكتملة</span><strong id="doneCount">0</strong></div>
+      <div class="stat"><span>إجمالي الورديات</span><strong id="shiftsCount">0</strong></div>
+      <div class="stat"><span>صافي اليوم</span><strong id="netMoney">0</strong></div>
+    </div>
+
+    <div class="card">
+      <h3>المهام اليومية</h3>
+      <div class="row">
+        <input id="taskInput" placeholder="أضف مهمة..." />
+        <button onclick="addTask()">إضافة</button>
+      </div>
+      <ul id="taskList"></ul>
+    </div>
+
+    <div class="card">
+      <h3>الورديات والمصاريف</h3>
+      <div class="row">
+        <select id="entryType">
+          <option value="shift">وردية (+)</option>
+          <option value="expense">مصروف (-)</option>
+        </select>
+        <input id="entryNote" placeholder="البيان (مثال: نجارة / مواصلات)" />
+        <input id="entryAmount" type="number" placeholder="المبلغ" style="max-width:110px" />
+        <button onclick="addEntry()">حفظ</button>
+      </div>
+      <ul id="entryList"></ul>
+    </div>
+
+    <div class="row">
+      <button class="ghost" onclick="resetAll()">مسح الكل</button>
+    </div>
+  </div>
+
+  <script>
+    const KEY = "my_life_os_v1";
+    const state = JSON.parse(localStorage.getItem(KEY) || '{"tasks":[],"entries":[]}');
+
+    function save() {
+      localStorage.setItem(KEY, JSON.stringify(state));
+      render();
+    }
+    function addTask() {
+      const el = document.getElementById("taskInput");
+      const text = el.value.trim();
+      if (!text) return;
+      state.tasks.unshift({ id: Date.now(), text, done: false });
+      el.value = "";
+      save();
+    }
+    function toggleTask(id) {
+      const t = state.tasks.find(x => x.id === id);
+      if (t) t.done = !t.done;
+      save();
+    }
+    function delTask(id) {
+      state.tasks = state.tasks.filter(x => x.id !== id);
+      save();
+    }
+    function addEntry() {
+      const type = document.getElementById("entryType").value;
+      const note = document.getElementById("entryNote").value.trim() || (type === "shift" ? "وردية" : "مصروف");
+      const amount = Number(document.getElementById("entryAmount").value);
+      if (!amount) return;
+      state.entries.unshift({ id: Date.now(), type, note, amount });
+      document.getElementById("entryNote").value = "";
+      document.getElementById("entryAmount").value = "";
+      save();
+    }
+    function delEntry(id) {
+      state.entries = state.entries.filter(x => x.id !== id);
+      save();
+    }
+    function resetAll() {
+      if (!confirm("مسح كل البيانات المحفوظة؟")) return;
+      state.tasks = [];
+      state.entries = [];
+      save();
+    }
+    function render() {
+      const taskList = document.getElementById("taskList");
+      taskList.innerHTML = state.tasks.map(t => `
+        <li>
+          <span class="${t.done ? "done" : ""}" onclick="toggleTask(${t.id})">${t.text}</span>
+          <button class="del" onclick="delTask(${t.id})">✕</button>
+        </li>
+      `).join("") || '<li class="small">لا توجد مهام بعد</li>';
+
+      const entryList = document.getElementById("entryList");
+      entryList.innerHTML = state.entries.map(e => `
+        <li>
+          <span>${e.type === "shift" ? "+" : "-"} ${e.amount} — ${e.note}</span>
+          <button class="del" onclick="delEntry(${e.id})">✕</button>
+        </li>
+      `).join("") || '<li class="small">لا توجد قيود بعد</li>';
+
+      document.getElementById("doneCount").textContent = state.tasks.filter(t => t.done).length;
+      document.getElementById("shiftsCount").textContent = state.entries.filter(e => e.type === "shift").length;
+      const net = state.entries.reduce((sum, e) => sum + (e.type === "shift" ? e.amount : -e.amount), 0);
+      document.getElementById("netMoney").textContent = net;
+    }
+    render();
+  </script>
+</body>
+</html>
